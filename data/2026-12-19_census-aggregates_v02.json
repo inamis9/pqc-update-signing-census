@@ -1,0 +1,113 @@
+{
+  "generated": "2026-12-19",
+  "inputs": [
+    "2026-12-19_census-results_v04.csv",
+    "2026-12-19_census-results-templated_v03.csv"
+  ],
+  "outputs": [
+    "2026-12-19_census-combined_v02.csv",
+    "2026-12-19_census-aggregates_v02.json"
+  ],
+  "definitions": {
+    "active": "status ok and deprecated False and disabled False",
+    "active_unique_feeds": "distinct feed_key (final_url lower-cased, scheme stripped) among active casks; the highest-install cask represents each feed",
+    "dsa_only_newest_with_older_eddsa": "newest_sig is 'DSA only (legacy)' and any_eddsa is True",
+    "eddsa_newest_feed_still_has_dsa": "newest_sig is 'EdDSA' (no DSA on newest item) and any_dsa is True",
+    "other_signature_attribute_active": "active casks whose newest item has ANY extra signature-like attribute or element name (one containing 'signature', other than sparkle:edSignature, sparkle:dsaSignature and the ignored non-signature names), including casks that also carry standard EdDSA/DSA signatures. This differs from newest_sig 'other signature attribute', which counts only feeds with no standard signature.",
+    "post_quantum_signatures": "active casks whose other_sig_attrs (attribute/element names in the newest item) match ml-dsa, slh-dsa, sphincs, dilithium, falcon, xmss or lms. Detection relies on attribute/element names containing 'signature' (that is how other_sig_attrs is built) plus post-quantum term matching on those names; a post-quantum signature under a name without 'signature' would be missed. Names only; values are not in the CSV."
+  },
+  "totals": {
+    "casks": 1020,
+    "casks_literal": 880,
+    "casks_templated": 140,
+    "fetched_ok": 1001,
+    "failed": 15,
+    "no_items": 4,
+    "active": 967,
+    "active_literal": 833,
+    "active_templated": 134,
+    "active_unique_feeds": 964
+  },
+  "newest_sig_active_casks": {
+    "DSA only (legacy)": 141,
+    "EdDSA": 561,
+    "EdDSA + legacy DSA": 117,
+    "no signature in feed": 147,
+    "other signature attribute": 1
+  },
+  "newest_sig_active_unique_feeds": {
+    "DSA only (legacy)": 141,
+    "EdDSA": 559,
+    "EdDSA + legacy DSA": 117,
+    "no signature in feed": 146,
+    "other signature attribute": 1
+  },
+  "newest_sig_top100_active_by_installs": {
+    "DSA only (legacy)": 4,
+    "EdDSA": 60,
+    "EdDSA + legacy DSA": 20,
+    "no signature in feed": 16
+  },
+  "newest_sig_top500_active_by_installs": {
+    "DSA only (legacy)": 55,
+    "EdDSA": 303,
+    "EdDSA + legacy DSA": 68,
+    "no signature in feed": 74
+  },
+  "newest_sig_install_weighted_active": {
+    "total_installs_365d": 3848752,
+    "by_sig": {
+      "DSA only (legacy)": {
+        "installs_365d": 111153,
+        "share": 0.02888
+      },
+      "EdDSA": {
+        "installs_365d": 2620690,
+        "share": 0.680919
+      },
+      "EdDSA + legacy DSA": {
+        "installs_365d": 637351,
+        "share": 0.165599
+      },
+      "no signature in feed": {
+        "installs_365d": 479386,
+        "share": 0.124556
+      },
+      "other signature attribute": {
+        "installs_365d": 172,
+        "share": 4.5e-05
+      }
+    }
+  },
+  "feed_https_active": {
+    "true": 966,
+    "false": 1,
+    "unknown": 0
+  },
+  "enclosure_https_active": {
+    "true": 940,
+    "false": 14,
+    "unknown": 13
+  },
+  "any_eddsa_active": {
+    "true": 681,
+    "false": 286,
+    "unknown": 0
+  },
+  "any_dsa_active": {
+    "true": 284,
+    "false": 683,
+    "unknown": 0
+  },
+  "dsa_only_newest_with_older_eddsa": 1,
+  "eddsa_newest_feed_still_has_dsa": 21,
+  "other_signature_attribute_active": 5,
+  "post_quantum_signatures": 0,
+  "http_failures_by_status": {
+    "000": 4,
+    "402": 1,
+    "403": 7,
+    "404": 1,
+    "500": 2
+  }
+}
