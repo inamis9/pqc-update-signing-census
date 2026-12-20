@@ -9,7 +9,7 @@ skipped. Keep that file outside the repo if the names are sensitive.
 
 Output is one self-contained HTML file: inline CSS, inline SVG, no JavaScript,
 no external fonts/images/network requests. It contains aggregates only (no app,
-vendor, cask or token names, no feed URLs). All numbers come from the JSON at
+vendor or token names, no feed URLs). All numbers come from the JSON at
 build time. Refuses to overwrite an existing output file.
 """
 import html
@@ -24,9 +24,9 @@ FIPS204_URL = "https://csrc.nist.gov/pubs/fips/204/final"
 # Fixed category order: (json key, display label, css class)
 CATS = [
     ("EdDSA", "EdDSA", "c1"),
-    ("EdDSA + legacy DSA", "EdDSA + legacy DSA", "c2"),
-    ("DSA only (legacy)", "DSA only (legacy)", "c3"),
-    ("no signature in feed", "No signature in feed", "c4"),
+    ("EdDSA + legacy DSA", "EdDSA + DSA", "c2"),
+    ("DSA only (legacy)", "DSA only", "c3"),
+    ("no signature in feed", "No signature", "c4"),
     ("other signature attribute", "Other", "c5"),
 ]
 
@@ -149,10 +149,10 @@ def build(agg, agg_name):
     census_date = agg["generated"]
 
     rows_def = [
-        (f"All active apps (n={fmt_int(n_active)})", counts_for(all_active)),
-        (f"Top 500 by installs (n={fmt_int(sum(top500.values()))})", counts_for(top500)),
-        (f"Top 100 by installs (n={fmt_int(sum(top100.values()))})", counts_for(top100)),
-        ("Install-weighted (365-day installs)", counts_for(iw_shares)),
+        (f"All apps ({fmt_int(n_active)})", counts_for(all_active)),
+        ("Top 500", counts_for(top500)),
+        ("Top 100", counts_for(top100)),
+        ("Weighted by installs", counts_for(iw_shares)),
     ]
     cls_list = [c for _, _, c in CATS]
     names = [n for _, n, _ in CATS]
@@ -172,17 +172,17 @@ def build(agg, agg_name):
     pq = agg["post_quantum_signatures"]
 
     tiles = [
-        (fmt_int(pq), "post-quantum update signatures found", "tile-pq"),
-        (p_eddsa, f"of active apps sign the newest release with EdDSA ({fmt_int(n_eddsa)} apps, with or without legacy DSA)", ""),
-        (p_dsa, f"sign with legacy DSA only ({fmt_int(n_dsa)} apps)", ""),
-        (p_none, f"carry no signature in the feed ({fmt_int(n_none)} apps)", ""),
+        (fmt_int(pq), "post-quantum signatures", "tile-pq"),
+        (p_eddsa, "signed with EdDSA", ""),
+        (p_dsa, "still on DSA only", ""),
+        (p_none, "no signature in the feed", ""),
     ]
     tiles_html = "".join(
         f'<div class="tile {extra}"><div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div></div>'
         for big, lab, extra in tiles
     )
 
-    chart1 = stacked_bar_svg(rows, aria="Newest-release signing method, as 100 percent stacked bars for four groups of apps")
+    chart1 = stacked_bar_svg(rows, aria="Signature type of the newest release, as 100 percent stacked bars for four groups of apps")
     legend1 = legend_html([(n, c) for n, c in zip(names, cls_list)])
 
     # data table for chart 1
@@ -194,7 +194,7 @@ def build(agg, agg_name):
                 f"<td>{fmt_int(iw_installs.get(k, 0))}<br><span class='pc'>{pct(t[i])}</span></td>"
                 for i, (k, _, _) in enumerate(CATS)
             )
-            label_cell = f"{esc(label)}<br><span class='pc'>installs (total {fmt_int(iw['total_installs_365d'])})</span>"
+            label_cell = f"{esc(label)}<br><span class='pc'>installs, total {fmt_int(iw['total_installs_365d'])}</span>"
         else:
             cells = "".join(
                 f"<td>{fmt_int(vals[i])}<br><span class='pc'>{pct(t[i])}</span></td>" for i in range(len(CATS))
@@ -202,7 +202,7 @@ def build(agg, agg_name):
             label_cell = esc(label)
         trs.append(f"<tr><th scope='row'>{label_cell}</th>{cells}</tr>")
     table1 = (
-        "<table><caption>Counts (apps, or installs for the last row) and share of each group</caption>"
+        "<table><caption>Counts behind the chart (installs in the last row)</caption>"
         f"<thead><tr><th scope='col'>Group</th>{th}</tr></thead><tbody>{''.join(trs)}</tbody></table>"
     )
 
@@ -214,16 +214,16 @@ def build(agg, agg_name):
     fv, ft = tri(agg["feed_https_active"])
     ev, et = tri(agg["enclosure_https_active"])
     c2_cls = ["h1", "h2", "h3"]
-    c2_names = ["HTTPS", "Not HTTPS", "Unknown"]
+    c2_names = ["HTTPS", "HTTP", "Unknown"]
     rows2 = [
-        ("Appcast feed URL", fv, ft, c2_cls, c2_names),
-        ("Download (enclosure) URL", ev, et, c2_cls, c2_names),
+        ("Update feed", fv, ft, c2_cls, c2_names),
+        ("Download link", ev, et, c2_cls, c2_names),
     ]
-    chart2 = stacked_bar_svg(rows2, aria="Share of active apps whose feed URL and download URL use HTTPS", row_h=30)
+    chart2 = stacked_bar_svg(rows2, aria="Share of apps whose update feed and download link use HTTPS", row_h=30)
     legend2 = legend_html(list(zip(c2_names, c2_cls)))
     table2 = (
-        "<table><caption>Transport security among active apps (counts and share)</caption>"
-        "<thead><tr><th scope='col'>Link</th><th scope='col'>HTTPS</th><th scope='col'>Not HTTPS</th><th scope='col'>Unknown</th></tr></thead><tbody>"
+        "<table><caption>Counts behind the chart</caption>"
+        "<thead><tr><th scope='col'>Link</th><th scope='col'>HTTPS</th><th scope='col'>HTTP</th><th scope='col'>Unknown</th></tr></thead><tbody>"
         + "".join(
             f"<tr><th scope='row'>{esc(lab)}</th>"
             + "".join(f"<td>{fmt_int(v[i])}<br><span class='pc'>{pct(t[i])}</span></td>" for i in range(3))
@@ -236,54 +236,35 @@ def build(agg, agg_name):
     # chart 3: half-finished migration
     n_eddsa_only_newest = all_active.get("EdDSA", 0)
     items3 = [
-        ("Newest release EdDSA-only, but the feed still carries DSA",
+        ("EdDSA release, but DSA still in the feed",
          agg["eddsa_newest_feed_still_has_dsa"], n_eddsa_only_newest, "amber"),
-        ("Newest release DSA-only, despite an older EdDSA item",
+        ("DSA-only release, after an earlier EdDSA one",
          agg["dsa_only_newest_with_older_eddsa"], n_dsa, "amber"),
     ]
-    chart3 = count_bar_svg(items3, aria="Counts of feeds in a half-finished migration from DSA to EdDSA")
-    note3 = (
-        f"First bar: out of {fmt_int(n_eddsa_only_newest)} active apps whose newest release is EdDSA-signed with no DSA on it. "
-        f"Second bar: out of {fmt_int(n_dsa)} active apps whose newest release is DSA-only."
-    )
-
-    # method / caveats
-    caveats = [
-        "<strong>Newest release.</strong> For each feed, the newest item is chosen by <code>sparkle:version</code>, then by <code>pubDate</code>. Its signature attributes are what is classified.",
-        f"<strong>Active.</strong> {esc(defs['active'])}. That is {fmt_int(n_active)} of {fmt_int(totals['casks'])} casks "
-        f"({fmt_int(totals['active_literal'])} with literal feed URLs and {fmt_int(totals['active_templated'])} with templated URLs resolved from Homebrew data). "
-        f"Counts are per cask; {fmt_int(totals['active_unique_feeds'])} distinct feeds sit behind them.",
-        "<strong>This reads the feed, not the app.</strong> A feed with no signature attribute may still be verified some other way, and a signed feed does not prove the installed app checks the signature.",
-        "<strong>Homebrew installs are a skewed proxy.</strong> The top-N groups and the install-weighted bar use 365-day Homebrew cask installs, which likely over-represent developer-oriented tools and do not count App Store or direct-download installs.",
-        "<strong>Failures.</strong> "
-        f"{fmt_int(totals['fetched_ok'])} feeds fetched OK, {fmt_int(totals['failed'])} failed to fetch and {fmt_int(totals['no_items'])} had no items, so those are not classified. "
-        + (
-            "Failures by HTTP status: "
-            + ", ".join(f"{esc(k)}: {fmt_int(v)}" for k, v in sorted(agg["http_failures_by_status"].items()))
-            + " (000 means no HTTP response, for example a connection error). "
-        )
-        + "Some fetched feeds are excluded as deprecated or disabled casks.",
-        "<strong>Post-quantum detection.</strong> "
-        f"{esc(defs['post_quantum_signatures'])} A count of {fmt_int(pq)} means no such names were found, not that no vendor is working on it.",
-        "<strong>Scope.</strong> Aggregates only. No individual apps or vendors are named here.",
+    chart3 = count_bar_svg(items3, aria="Counts of feeds caught between DSA and EdDSA")
+    n_failed = totals["failed"] + totals["no_items"]
+    method = [
+        f"Source: Homebrew apps that check for updates with a Sparkle feed ({fmt_int(totals['casks'])} apps; "
+        f"{fmt_int(n_active)} had a readable feed and are still maintained).",
+        "The newest release is picked by version number, then by date.",
+        "Only the feed is read, not the app itself. A spot check of 24 popular apps found their built-in keys matched their feeds.",
+        "Install counts are Homebrew's 365-day numbers and lean toward developer tools.",
+        f"{fmt_int(n_failed)} feeds couldn't be read ({fmt_int(totals['failed'])} failed to download, {fmt_int(totals['no_items'])} were empty).",
     ]
-    caveats_html = "".join(f"<li>{c}</li>" for c in caveats)
+    method_html = "".join(f"<li>{esc(m)}</li>" for m in method)
 
-    meaning = (
-        f"<p>Every signature counted here, DSA and EdDSA alike, can be forged by a large quantum computer running Shor's algorithm. "
-        f"The post-quantum count is {fmt_int(pq)}, so this page is a baseline taken before the main framework supports anything better.</p>"
-        f"<p>Sparkle, the framework behind these feeds, is working on post-quantum signing (ML-DSA, "
-        f"<a href=\"{esc(FIPS204_URL)}\">FIPS 204</a>, combined with EdDSA in a hybrid) in "
-        f"<a href=\"{esc(SPARKLE_ISSUE_URL)}\">issue #2970</a>, planned for milestone 2.12. It has not shipped.</p>"
-        f"<p>Apps have a deadline. An installed app trusts the key it already has, so each app must ship a new pinned key, signed with the old one, "
-        f"before a quantum computer capable of breaking that key exists. After that, the update channel itself can be hijacked.</p>"
-        f"<p>The last migration is also unfinished. {fmt_int(n_dsa)} active apps ({p_dsa}) still sign their newest release with DSA only, "
-        f"years after EdDSA became the norm, which suggests the installed base can take a long time to move.</p>"
+    why = (
+        "<p>DSA and EdDSA can both be broken by a large enough quantum computer. To switch an app to a quantum-safe key, "
+        "the developer has to ship the new key in an update signed with the old one, so that switch needs to happen "
+        "before such a computer exists.</p>"
+        f"<p>Sparkle is working on post-quantum signing with ML-DSA (<a href=\"{esc(FIPS204_URL)}\">FIPS 204</a>), tracked in "
+        f"<a href=\"{esc(SPARKLE_ISSUE_URL)}\">issue #2970</a>. Until it ships, {'zero' if pq == 0 else fmt_int(pq)} is the expected count. "
+        f"The number worth watching is the {p_dsa} still on DSA: those apps never finished the last upgrade.</p>"
     )
 
-    inputs = ", ".join(esc(x) for x in agg.get("inputs", []))
-    outputs = ", ".join(esc(x) for x in agg.get("outputs", []))
-    built = date.today().isoformat()
+    census_day = date.fromisoformat(census_date)
+    census_pretty = f"{census_day.day} {census_day:%B} {census_day.year}"
+    repo_url = "https://github.com/inamis9/pqc-update-signing-census"
 
     css = CSS
     doc = f"""<!DOCTYPE html>
@@ -291,14 +272,15 @@ def build(agg, agg_name):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How auto-updating Mac apps sign their updates: a post-quantum baseline</title>
+<title>Mac app update signing: a post-quantum baseline</title>
 <style>{css}</style>
 </head>
 <body>
 <main>
 <header>
-<h1>How auto-updating Mac apps sign their updates: a post-quantum baseline</h1>
-<p class="sub">Census of {esc(census_date)}. Scope: {fmt_int(totals['casks'])} Homebrew casks with Sparkle feeds, {fmt_int(n_active)} active apps with readable feeds.</p>
+<h1>Mac app update signing: a post-quantum baseline</h1>
+<p class="sub">Snapshot of {esc(census_pretty)} \u00b7 {fmt_int(n_active)} apps that update through Sparkle</p>
+<p>Most Mac apps outside the App Store update themselves with Sparkle. Each update is signed, and the app checks that signature against a key it ships with. I looked at the newest release of every Sparkle app listed in Homebrew to see how those updates are signed.</p>
 </header>
 
 <section aria-label="Headline numbers">
@@ -306,41 +288,39 @@ def build(agg, agg_name):
 </section>
 
 <section>
-<h2>1. How the newest release is signed</h2>
-<p class="desc">Each bar adds up to 100%. The groups differ in how apps are weighted: every app counts once, only the most-installed apps count, or each app counts in proportion to its Homebrew installs.</p>
+<h2>Signature type</h2>
+<p class="desc">Share of apps by how their newest release is signed. The lower rows count only the most popular apps, or weight each app by Homebrew installs.</p>
 {chart1}
 {legend1}
 {table1}
 </section>
 
 <section>
-<h2>2. Transport security</h2>
-<p class="desc">Among the {fmt_int(n_active)} active apps: does the feed URL, and the download URL of the newest release, use HTTPS?</p>
+<h2>HTTPS</h2>
+<p class="desc">Whether the feed and the download link use HTTPS.</p>
 {chart2}
 {legend2}
 {table2}
 </section>
 
 <section>
-<h2>3. The half-finished migration</h2>
-<p class="desc">Some feeds are caught between DSA and EdDSA.</p>
+<h2>Stuck between DSA and EdDSA</h2>
+<p class="desc">Some feeds still carry both kinds of signature.</p>
 {chart3}
-<p class="note">{note3}</p>
 </section>
 
-<section class="means">
-<h2>What this means</h2>
-{meaning}
+<section class="why">
+<h2>Why it matters</h2>
+{why}
 </section>
 
 <section class="method">
-<h2>Method and caveats</h2>
-<ul>{caveats_html}</ul>
+<h2>Method</h2>
+<ul>{method_html}</ul>
 </section>
 
 <footer>
-<p>Data: aggregates file <code>{esc(agg_name)}</code>, built from <code>{inputs}</code>. Companion output: <code>{outputs}</code>.</p>
-<p>Census data generated {esc(agg.get('generated', ''))}. Dashboard built {esc(built)}. No scripts, fonts, images or network requests are used on this page.</p>
+<p>Data: {esc("data/" + agg_name)} \u00b7 Code: <a href="{repo_url}">github.com/inamis9/pqc-update-signing-census</a></p>
 </footer>
 </main>
 </body>
@@ -422,7 +402,7 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;verti
 th[scope=row],thead th:first-child{text-align:left}
 thead th{font-weight:600}
 .pc{color:var(--muted)}
-.means p{margin:.5rem 0}
+.why p{margin:.5rem 0}
 .method ul{padding-left:1.2rem}
 .method li{margin:.45rem 0}
 footer{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}

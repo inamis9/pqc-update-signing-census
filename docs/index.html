@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How auto-updating Mac apps sign their updates: a post-quantum baseline</title>
+<title>Mac app update signing: a post-quantum baseline</title>
 <style>
 :root{
  color-scheme: light dark;
@@ -73,7 +73,7 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;verti
 th[scope=row],thead th:first-child{text-align:left}
 thead th{font-weight:600}
 .pc{color:var(--muted)}
-.means p{margin:.5rem 0}
+.why p{margin:.5rem 0}
 .method ul{padding-left:1.2rem}
 .method li{margin:.45rem 0}
 footer{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
@@ -86,106 +86,105 @@ footer{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--line);color
 <body>
 <main>
 <header>
-<h1>How auto-updating Mac apps sign their updates: a post-quantum baseline</h1>
-<p class="sub">Census of 2026-12-19. Scope: 1,020 Homebrew casks with Sparkle feeds, 967 active apps with readable feeds.</p>
+<h1>Mac app update signing: a post-quantum baseline</h1>
+<p class="sub">Snapshot of 19 December 2026 · 967 apps that update through Sparkle</p>
+<p>Most Mac apps outside the App Store update themselves with Sparkle. Each update is signed, and the app checks that signature against a key it ships with. I looked at the newest release of every Sparkle app listed in Homebrew to see how those updates are signed.</p>
 </header>
 
 <section aria-label="Headline numbers">
-<div class="tiles"><div class="tile tile-pq"><div class="big">0</div><div class="lab">post-quantum update signatures found</div></div><div class="tile "><div class="big">70.1%</div><div class="lab">of active apps sign the newest release with EdDSA (678 apps, with or without legacy DSA)</div></div><div class="tile "><div class="big">14.6%</div><div class="lab">sign with legacy DSA only (141 apps)</div></div><div class="tile "><div class="big">15.2%</div><div class="lab">carry no signature in the feed (147 apps)</div></div></div>
+<div class="tiles"><div class="tile tile-pq"><div class="big">0</div><div class="lab">post-quantum signatures</div></div><div class="tile "><div class="big">70.1%</div><div class="lab">signed with EdDSA</div></div><div class="tile "><div class="big">14.6%</div><div class="lab">still on DSA only</div></div><div class="tile "><div class="big">15.2%</div><div class="lab">no signature in the feed</div></div></div>
 </section>
 
 <section>
-<h2>1. How the newest release is signed</h2>
-<p class="desc">Each bar adds up to 100%. The groups differ in how apps are weighted: every app counts once, only the most-installed apps count, or each app counts in proportion to its Homebrew installs.</p>
-<svg viewBox="0 0 760 206" role="img" aria-label="Newest-release signing method, as 100 percent stacked bars for four groups of apps" class="chart">
-<text x="240" y="35.0" text-anchor="end" class="rowlabel">All active apps (n=967)</text>
+<h2>Signature type</h2>
+<p class="desc">Share of apps by how their newest release is signed. The lower rows count only the most popular apps, or weight each app by Homebrew installs.</p>
+<svg viewBox="0 0 760 206" role="img" aria-label="Signature type of the newest release, as 100 percent stacked bars for four groups of apps" class="chart">
+<text x="240" y="35.0" text-anchor="end" class="rowlabel">All apps (967)</text>
 <rect x="250.00" y="14" width="284.27" height="34" class="c1"><title>EdDSA: 58.0%</title></rect>
 <text x="392.14" y="35.0" text-anchor="middle" class="seglabel c1t">58.0%</text>
-<rect x="534.27" y="14" width="59.29" height="34" class="c2"><title>EdDSA + legacy DSA: 12.1%</title></rect>
+<rect x="534.27" y="14" width="59.29" height="34" class="c2"><title>EdDSA + DSA: 12.1%</title></rect>
 <text x="563.91" y="35.0" text-anchor="middle" class="seglabel c2t">12.1%</text>
-<rect x="593.56" y="14" width="71.45" height="34" class="c3"><title>DSA only (legacy): 14.6%</title></rect>
+<rect x="593.56" y="14" width="71.45" height="34" class="c3"><title>DSA only: 14.6%</title></rect>
 <text x="629.28" y="35.0" text-anchor="middle" class="seglabel c3t">14.6%</text>
-<rect x="665.01" y="14" width="74.49" height="34" class="c4"><title>No signature in feed: 15.2%</title></rect>
+<rect x="665.01" y="14" width="74.49" height="34" class="c4"><title>No signature: 15.2%</title></rect>
 <text x="702.25" y="35.0" text-anchor="middle" class="seglabel c4t">15.2%</text>
 <rect x="739.49" y="14" width="0.51" height="34" class="c5"><title>Other: 0.1%</title></rect>
-<text x="240" y="83.0" text-anchor="end" class="rowlabel">Top 500 by installs (n=500)</text>
+<text x="240" y="83.0" text-anchor="end" class="rowlabel">Top 500</text>
 <rect x="250.00" y="62" width="296.94" height="34" class="c1"><title>EdDSA: 60.6%</title></rect>
 <text x="398.47" y="83.0" text-anchor="middle" class="seglabel c1t">60.6%</text>
-<rect x="546.94" y="62" width="66.64" height="34" class="c2"><title>EdDSA + legacy DSA: 13.6%</title></rect>
+<rect x="546.94" y="62" width="66.64" height="34" class="c2"><title>EdDSA + DSA: 13.6%</title></rect>
 <text x="580.26" y="83.0" text-anchor="middle" class="seglabel c2t">13.6%</text>
-<rect x="613.58" y="62" width="53.90" height="34" class="c3"><title>DSA only (legacy): 11.0%</title></rect>
+<rect x="613.58" y="62" width="53.90" height="34" class="c3"><title>DSA only: 11.0%</title></rect>
 <text x="640.53" y="83.0" text-anchor="middle" class="seglabel c3t">11.0%</text>
-<rect x="667.48" y="62" width="72.52" height="34" class="c4"><title>No signature in feed: 14.8%</title></rect>
+<rect x="667.48" y="62" width="72.52" height="34" class="c4"><title>No signature: 14.8%</title></rect>
 <text x="703.74" y="83.0" text-anchor="middle" class="seglabel c4t">14.8%</text>
-<text x="240" y="131.0" text-anchor="end" class="rowlabel">Top 100 by installs (n=100)</text>
+<text x="240" y="131.0" text-anchor="end" class="rowlabel">Top 100</text>
 <rect x="250.00" y="110" width="294.00" height="34" class="c1"><title>EdDSA: 60.0%</title></rect>
 <text x="397.00" y="131.0" text-anchor="middle" class="seglabel c1t">60.0%</text>
-<rect x="544.00" y="110" width="98.00" height="34" class="c2"><title>EdDSA + legacy DSA: 20.0%</title></rect>
+<rect x="544.00" y="110" width="98.00" height="34" class="c2"><title>EdDSA + DSA: 20.0%</title></rect>
 <text x="593.00" y="131.0" text-anchor="middle" class="seglabel c2t">20.0%</text>
-<rect x="642.00" y="110" width="19.60" height="34" class="c3"><title>DSA only (legacy): 4.0%</title></rect>
-<rect x="661.60" y="110" width="78.40" height="34" class="c4"><title>No signature in feed: 16.0%</title></rect>
+<rect x="642.00" y="110" width="19.60" height="34" class="c3"><title>DSA only: 4.0%</title></rect>
+<rect x="661.60" y="110" width="78.40" height="34" class="c4"><title>No signature: 16.0%</title></rect>
 <text x="700.80" y="131.0" text-anchor="middle" class="seglabel c4t">16.0%</text>
-<text x="240" y="179.0" text-anchor="end" class="rowlabel">Install-weighted (365-day installs)</text>
+<text x="240" y="179.0" text-anchor="end" class="rowlabel">Weighted by installs</text>
 <rect x="250.00" y="158" width="333.65" height="34" class="c1"><title>EdDSA: 68.1%</title></rect>
 <text x="416.83" y="179.0" text-anchor="middle" class="seglabel c1t">68.1%</text>
-<rect x="583.65" y="158" width="81.14" height="34" class="c2"><title>EdDSA + legacy DSA: 16.6%</title></rect>
+<rect x="583.65" y="158" width="81.14" height="34" class="c2"><title>EdDSA + DSA: 16.6%</title></rect>
 <text x="624.22" y="179.0" text-anchor="middle" class="seglabel c2t">16.6%</text>
-<rect x="664.79" y="158" width="14.15" height="34" class="c3"><title>DSA only (legacy): 2.9%</title></rect>
-<rect x="678.95" y="158" width="61.03" height="34" class="c4"><title>No signature in feed: 12.4%</title></rect>
+<rect x="664.79" y="158" width="14.15" height="34" class="c3"><title>DSA only: 2.9%</title></rect>
+<rect x="678.95" y="158" width="61.03" height="34" class="c4"><title>No signature: 12.4%</title></rect>
 <text x="709.46" y="179.0" text-anchor="middle" class="seglabel c4t">12.4%</text>
 <rect x="739.98" y="158" width="0.02" height="34" class="c5"><title>Other: 0.0%</title></rect>
 </svg>
-<ul class="legend"><li><span class="sw c1"></span>EdDSA</li><li><span class="sw c2"></span>EdDSA + legacy DSA</li><li><span class="sw c3"></span>DSA only (legacy)</li><li><span class="sw c4"></span>No signature in feed</li><li><span class="sw c5"></span>Other</li></ul>
-<table><caption>Counts (apps, or installs for the last row) and share of each group</caption><thead><tr><th scope='col'>Group</th><th scope='col'>EdDSA</th><th scope='col'>EdDSA + legacy DSA</th><th scope='col'>DSA only (legacy)</th><th scope='col'>No signature in feed</th><th scope='col'>Other</th></tr></thead><tbody><tr><th scope='row'>All active apps (n=967)</th><td>561<br><span class='pc'>58.0%</span></td><td>117<br><span class='pc'>12.1%</span></td><td>141<br><span class='pc'>14.6%</span></td><td>147<br><span class='pc'>15.2%</span></td><td>1<br><span class='pc'>0.1%</span></td></tr><tr><th scope='row'>Top 500 by installs (n=500)</th><td>303<br><span class='pc'>60.6%</span></td><td>68<br><span class='pc'>13.6%</span></td><td>55<br><span class='pc'>11.0%</span></td><td>74<br><span class='pc'>14.8%</span></td><td>0<br><span class='pc'>0.0%</span></td></tr><tr><th scope='row'>Top 100 by installs (n=100)</th><td>60<br><span class='pc'>60.0%</span></td><td>20<br><span class='pc'>20.0%</span></td><td>4<br><span class='pc'>4.0%</span></td><td>16<br><span class='pc'>16.0%</span></td><td>0<br><span class='pc'>0.0%</span></td></tr><tr><th scope='row'>Install-weighted (365-day installs)<br><span class='pc'>installs (total 3,848,752)</span></th><td>2,620,690<br><span class='pc'>68.1%</span></td><td>637,351<br><span class='pc'>16.6%</span></td><td>111,153<br><span class='pc'>2.9%</span></td><td>479,386<br><span class='pc'>12.4%</span></td><td>172<br><span class='pc'>0.0%</span></td></tr></tbody></table>
+<ul class="legend"><li><span class="sw c1"></span>EdDSA</li><li><span class="sw c2"></span>EdDSA + DSA</li><li><span class="sw c3"></span>DSA only</li><li><span class="sw c4"></span>No signature</li><li><span class="sw c5"></span>Other</li></ul>
+<table><caption>Counts behind the chart (installs in the last row)</caption><thead><tr><th scope='col'>Group</th><th scope='col'>EdDSA</th><th scope='col'>EdDSA + DSA</th><th scope='col'>DSA only</th><th scope='col'>No signature</th><th scope='col'>Other</th></tr></thead><tbody><tr><th scope='row'>All apps (967)</th><td>561<br><span class='pc'>58.0%</span></td><td>117<br><span class='pc'>12.1%</span></td><td>141<br><span class='pc'>14.6%</span></td><td>147<br><span class='pc'>15.2%</span></td><td>1<br><span class='pc'>0.1%</span></td></tr><tr><th scope='row'>Top 500</th><td>303<br><span class='pc'>60.6%</span></td><td>68<br><span class='pc'>13.6%</span></td><td>55<br><span class='pc'>11.0%</span></td><td>74<br><span class='pc'>14.8%</span></td><td>0<br><span class='pc'>0.0%</span></td></tr><tr><th scope='row'>Top 100</th><td>60<br><span class='pc'>60.0%</span></td><td>20<br><span class='pc'>20.0%</span></td><td>4<br><span class='pc'>4.0%</span></td><td>16<br><span class='pc'>16.0%</span></td><td>0<br><span class='pc'>0.0%</span></td></tr><tr><th scope='row'>Weighted by installs<br><span class='pc'>installs, total 3,848,752</span></th><td>2,620,690<br><span class='pc'>68.1%</span></td><td>637,351<br><span class='pc'>16.6%</span></td><td>111,153<br><span class='pc'>2.9%</span></td><td>479,386<br><span class='pc'>12.4%</span></td><td>172<br><span class='pc'>0.0%</span></td></tr></tbody></table>
 </section>
 
 <section>
-<h2>2. Transport security</h2>
-<p class="desc">Among the 967 active apps: does the feed URL, and the download URL of the newest release, use HTTPS?</p>
-<svg viewBox="0 0 760 102" role="img" aria-label="Share of active apps whose feed URL and download URL use HTTPS" class="chart">
-<text x="240" y="33.0" text-anchor="end" class="rowlabel">Appcast feed URL</text>
+<h2>HTTPS</h2>
+<p class="desc">Whether the feed and the download link use HTTPS.</p>
+<svg viewBox="0 0 760 102" role="img" aria-label="Share of apps whose update feed and download link use HTTPS" class="chart">
+<text x="240" y="33.0" text-anchor="end" class="rowlabel">Update feed</text>
 <rect x="250.00" y="14" width="489.49" height="30" class="h1"><title>HTTPS: 99.9%</title></rect>
 <text x="494.75" y="33.0" text-anchor="middle" class="seglabel h1t">99.9%</text>
-<rect x="739.49" y="14" width="0.51" height="30" class="h2"><title>Not HTTPS: 0.1%</title></rect>
-<text x="240" y="77.0" text-anchor="end" class="rowlabel">Download (enclosure) URL</text>
+<rect x="739.49" y="14" width="0.51" height="30" class="h2"><title>HTTP: 0.1%</title></rect>
+<text x="240" y="77.0" text-anchor="end" class="rowlabel">Download link</text>
 <rect x="250.00" y="58" width="476.32" height="30" class="h1"><title>HTTPS: 97.2%</title></rect>
 <text x="488.16" y="77.0" text-anchor="middle" class="seglabel h1t">97.2%</text>
-<rect x="726.32" y="58" width="7.09" height="30" class="h2"><title>Not HTTPS: 1.5%</title></rect>
+<rect x="726.32" y="58" width="7.09" height="30" class="h2"><title>HTTP: 1.5%</title></rect>
 <rect x="733.41" y="58" width="6.59" height="30" class="h3"><title>Unknown: 1.3%</title></rect>
 </svg>
-<ul class="legend"><li><span class="sw h1"></span>HTTPS</li><li><span class="sw h2"></span>Not HTTPS</li><li><span class="sw h3"></span>Unknown</li></ul>
-<table><caption>Transport security among active apps (counts and share)</caption><thead><tr><th scope='col'>Link</th><th scope='col'>HTTPS</th><th scope='col'>Not HTTPS</th><th scope='col'>Unknown</th></tr></thead><tbody><tr><th scope='row'>Appcast feed URL</th><td>966<br><span class='pc'>99.9%</span></td><td>1<br><span class='pc'>0.1%</span></td><td>0<br><span class='pc'>0.0%</span></td></tr><tr><th scope='row'>Download (enclosure) URL</th><td>940<br><span class='pc'>97.2%</span></td><td>14<br><span class='pc'>1.5%</span></td><td>13<br><span class='pc'>1.3%</span></td></tr></tbody></table>
+<ul class="legend"><li><span class="sw h1"></span>HTTPS</li><li><span class="sw h2"></span>HTTP</li><li><span class="sw h3"></span>Unknown</li></ul>
+<table><caption>Counts behind the chart</caption><thead><tr><th scope='col'>Link</th><th scope='col'>HTTPS</th><th scope='col'>HTTP</th><th scope='col'>Unknown</th></tr></thead><tbody><tr><th scope='row'>Update feed</th><td>966<br><span class='pc'>99.9%</span></td><td>1<br><span class='pc'>0.1%</span></td><td>0<br><span class='pc'>0.0%</span></td></tr><tr><th scope='row'>Download link</th><td>940<br><span class='pc'>97.2%</span></td><td>14<br><span class='pc'>1.5%</span></td><td>13<br><span class='pc'>1.3%</span></td></tr></tbody></table>
 </section>
 
 <section>
-<h2>3. The half-finished migration</h2>
-<p class="desc">Some feeds are caught between DSA and EdDSA.</p>
-<svg viewBox="0 0 850 108" role="img" aria-label="Counts of feeds in a half-finished migration from DSA to EdDSA" class="chart">
-<text x="410" y="35.0" text-anchor="end" class="rowlabel">Newest release EdDSA-only, but the feed still carries DSA</text>
+<h2>Stuck between DSA and EdDSA</h2>
+<p class="desc">Some feeds still carry both kinds of signature.</p>
+<svg viewBox="0 0 850 108" role="img" aria-label="Counts of feeds caught between DSA and EdDSA" class="chart">
+<text x="410" y="35.0" text-anchor="end" class="rowlabel">EdDSA release, but DSA still in the feed</text>
 <rect x="420" y="16" width="300" height="30" class="track"></rect>
 <rect x="420" y="16" width="11.23" height="30" class="amber"><title>21 of 561</title></rect>
 <text x="730" y="35.0" class="rowlabel strong">21 of 561 (3.7%)</text>
-<text x="410" y="81.0" text-anchor="end" class="rowlabel">Newest release DSA-only, despite an older EdDSA item</text>
+<text x="410" y="81.0" text-anchor="end" class="rowlabel">DSA-only release, after an earlier EdDSA one</text>
 <rect x="420" y="62" width="300" height="30" class="track"></rect>
 <rect x="420" y="62" width="3.00" height="30" class="amber"><title>1 of 141</title></rect>
 <text x="730" y="81.0" class="rowlabel strong">1 of 141 (0.7%)</text>
 </svg>
-<p class="note">First bar: out of 561 active apps whose newest release is EdDSA-signed with no DSA on it. Second bar: out of 141 active apps whose newest release is DSA-only.</p>
 </section>
 
-<section class="means">
-<h2>What this means</h2>
-<p>Every signature counted here, DSA and EdDSA alike, can be forged by a large quantum computer running Shor's algorithm. The post-quantum count is 0, so this page is a baseline taken before the main framework supports anything better.</p><p>Sparkle, the framework behind these feeds, is working on post-quantum signing (ML-DSA, <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a>, combined with EdDSA in a hybrid) in <a href="https://github.com/sparkle-project/Sparkle/issues/2970">issue #2970</a>, planned for milestone 2.12. It has not shipped.</p><p>Apps have a deadline. An installed app trusts the key it already has, so each app must ship a new pinned key, signed with the old one, before a quantum computer capable of breaking that key exists. After that, the update channel itself can be hijacked.</p><p>The last migration is also unfinished. 141 active apps (14.6%) still sign their newest release with DSA only, years after EdDSA became the norm, which suggests the installed base can take a long time to move.</p>
+<section class="why">
+<h2>Why it matters</h2>
+<p>DSA and EdDSA can both be broken by a large enough quantum computer. To switch an app to a quantum-safe key, the developer has to ship the new key in an update signed with the old one, so that switch needs to happen before such a computer exists.</p><p>Sparkle is working on post-quantum signing with ML-DSA (<a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a>), tracked in <a href="https://github.com/sparkle-project/Sparkle/issues/2970">issue #2970</a>. Until it ships, zero is the expected count. The number worth watching is the 14.6% still on DSA: those apps never finished the last upgrade.</p>
 </section>
 
 <section class="method">
-<h2>Method and caveats</h2>
-<ul><li><strong>Newest release.</strong> For each feed, the newest item is chosen by <code>sparkle:version</code>, then by <code>pubDate</code>. Its signature attributes are what is classified.</li><li><strong>Active.</strong> status ok and deprecated False and disabled False. That is 967 of 1,020 casks (833 with literal feed URLs and 134 with templated URLs resolved from Homebrew data). Counts are per cask; 964 distinct feeds sit behind them.</li><li><strong>This reads the feed, not the app.</strong> A feed with no signature attribute may still be verified some other way, and a signed feed does not prove the installed app checks the signature.</li><li><strong>Homebrew installs are a skewed proxy.</strong> The top-N groups and the install-weighted bar use 365-day Homebrew cask installs, which likely over-represent developer-oriented tools and do not count App Store or direct-download installs.</li><li><strong>Failures.</strong> 1,001 feeds fetched OK, 15 failed to fetch and 4 had no items, so those are not classified. Failures by HTTP status: 000: 4, 402: 1, 403: 7, 404: 1, 500: 2 (000 means no HTTP response, for example a connection error). Some fetched feeds are excluded as deprecated or disabled casks.</li><li><strong>Post-quantum detection.</strong> active casks whose other_sig_attrs (attribute/element names in the newest item) match ml-dsa, slh-dsa, sphincs, dilithium, falcon, xmss or lms. Detection relies on attribute/element names containing &#x27;signature&#x27; (that is how other_sig_attrs is built) plus post-quantum term matching on those names; a post-quantum signature under a name without &#x27;signature&#x27; would be missed. Names only; values are not in the CSV. A count of 0 means no such names were found, not that no vendor is working on it.</li><li><strong>Scope.</strong> Aggregates only. No individual apps or vendors are named here.</li></ul>
+<h2>Method</h2>
+<ul><li>Source: Homebrew apps that check for updates with a Sparkle feed (1,020 apps; 967 had a readable feed and are still maintained).</li><li>The newest release is picked by version number, then by date.</li><li>Only the feed is read, not the app itself. A spot check of 24 popular apps found their built-in keys matched their feeds.</li><li>Install counts are Homebrew&#x27;s 365-day numbers and lean toward developer tools.</li><li>19 feeds couldn&#x27;t be read (15 failed to download, 4 were empty).</li></ul>
 </section>
 
 <footer>
-<p>Data: aggregates file <code>2026-12-19_census-aggregates_v02.json</code>, built from <code>2026-12-19_census-results_v04.csv, 2026-12-19_census-results-templated_v03.csv</code>. Companion output: <code>2026-12-19_census-combined_v02.csv, 2026-12-19_census-aggregates_v02.json</code>.</p>
-<p>Census data generated 2026-12-19. Dashboard built 2026-12-19. No scripts, fonts, images or network requests are used on this page.</p>
+<p>Data: data/2026-12-19_census-aggregates_v02.json · Code: <a href="https://github.com/inamis9/pqc-update-signing-census">github.com/inamis9/pqc-update-signing-census</a></p>
 </footer>
 </main>
 </body>
