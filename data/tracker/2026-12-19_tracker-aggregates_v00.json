@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-19",
+  "source": "baseline census: 2026-12-19_census-aggregates_v02.json (week 0; classes with no baseline count are 0)",
+  "definitions": {
+    "active": "feed fetched with HTTP 200, has items, and the cask is neither deprecated nor disabled",
+    "classes": "class of the newest release in each active cask's feed, from appcast_check.classify_feed",
+    "mldsa_problems": "active casks with an ML-DSA signature that classify_feed flagged with a problem",
+    "transitions": "changes of class per cask since the previous run; casks whose feed failed to download this run keep their previous state and are not counted as left"
+  },
+  "active": 967,
+  "fetched": 1020,
+  "fetch_failures": 15,
+  "no_items": 4,
+  "classes": {
+    "EdDSA + ML-DSA": 0,
+    "ML-DSA only": 0,
+    "EdDSA + legacy DSA": 117,
+    "EdDSA": 561,
+    "DSA only (legacy)": 141,
+    "other signature attribute": 1,
+    "no signature in feed": 147
+  },
+  "mldsa": {
+    "inline": 0,
+    "detached": 0
+  },
+  "mldsa_problems": 0,
+  "feed_https": {
+    "true": 966,
+    "false": 1,
+    "unknown": 0
+  },
+  "enclosure_https": {
+    "true": 940,
+    "false": 14,
+    "unknown": 13
+  },
+  "top100_classes": {
+    "EdDSA + ML-DSA": 0,
+    "ML-DSA only": 0,
+    "EdDSA + legacy DSA": 20,
+    "EdDSA": 60,
+    "DSA only (legacy)": 4,
+    "other signature attribute": 0,
+    "no signature in feed": 16
+  },
+  "install_weighted": {
+    "total_installs_365d": 3848752,
+    "by_class": {
+      "EdDSA + ML-DSA": {
+        "installs_365d": 0,
+        "share": 0.0
+      },
+      "ML-DSA only": {
+        "installs_365d": 0,
+        "share": 0.0
+      },
+      "EdDSA + legacy DSA": {
+        "installs_365d": 637351,
+        "share": 0.165599
+      },
+      "EdDSA": {
+        "installs_365d": 2620690,
+        "share": 0.680919
+      },
+      "DSA only (legacy)": {
+        "installs_365d": 111153,
+        "share": 0.02888
+      },
+      "other signature attribute": {
+        "installs_365d": 172,
+        "share": 4.5e-05
+      },
+      "no signature in feed": {
+        "installs_365d": 479386,
+        "share": 0.124556
+      }
+    }
+  },
+  "transitions": null
+}

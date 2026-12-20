@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac app update signing: weekly tracker</title>
+<style>
+body{margin:0;background:#fff;color:#222;font:18px/1.6 Georgia,"Iowa Old Style","Times New Roman",serif}
+main{max-width:680px;margin:0 auto;padding:40px 20px 56px}
+h1{font-size:1.9rem;line-height:1.25;font-weight:normal;margin:0 0 .3rem}
+h2{font-size:1.3rem;font-weight:normal;margin:2.2rem 0 .4rem}
+p{margin:.8rem 0}
+.date{font-size:.85rem;font-style:italic;color:#777;margin:0 0 1.6rem}
+a{color:#b03a2e}
+strong{color:#b03a2e}
+svg.chart{width:100%;height:auto;display:block;margin:1rem 0}
+svg text{font:13px Georgia,"Iowa Old Style","Times New Roman",serif;fill:#222}
+svg text.ax{fill:#777;font-size:12px}
+svg line.grid{stroke:#ddd;stroke-width:1}
+svg .ln{fill:none;stroke-width:2}
+svg .s1{stroke:#444;fill:#444}
+svg .s2{stroke:#888;fill:#888}
+svg .hl{stroke:#b03a2e;fill:#b03a2e}
+svg .s3{stroke:#bbb;fill:#bbb}
+svg .s4{stroke:#1f6f8b;fill:#1f6f8b}
+svg .s5{stroke:#d9a441;fill:#d9a441}
+svg .ln.s1,svg .ln.s2,svg .ln.hl,svg .ln.s3,svg .ln.s4,svg .ln.s5{fill:none}
+table{border-collapse:collapse;width:100%;margin:1.4rem 0 .2rem;font-size:.85rem;border-top:2px solid #222;border-bottom:2px solid #222}
+caption{caption-side:top;text-align:left;font-size:.8rem;color:#777;padding:0 0 .4rem}
+th,td{padding:.2rem .4rem;text-align:right;font-weight:normal;font-variant-numeric:tabular-nums}
+th[scope=row]{text-align:left;padding-left:0}
+thead th{border-bottom:1px solid #222;font-style:italic;vertical-align:bottom}
+.note{font-size:.8rem;color:#777;margin:.3rem 0 0}
+ul{padding-left:1.3rem}
+li{margin:.3rem 0}
+footer{margin-top:2.6rem;padding-top:.8rem;border-top:1px solid #ccc;font-size:.8rem;color:#777}
+footer p{margin:0}
+footer a{color:#777}
+@media (max-width:520px){
+ body{font-size:17px}
+ h1{font-size:1.55rem}
+ table{font-size:.7rem}
+ th,td{padding:.2rem .2rem}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Mac app update signing: weekly tracker</h1>
+<p class="date">Latest run 19 December 2026 · 967 apps that update through Sparkle</p>
+
+<p>The <a href="../">baseline census</a> looked once at how Sparkle apps in Homebrew sign their updates. This page repeats that count every week to show whether anything moves, in particular whether any app starts signing with a post-quantum algorithm. Only counts are published, never app names.</p>
+<p><strong>None</strong> of the 967 apps has an ML-DSA signature on its newest release yet. Only the baseline is in so far. Weekly re-runs start after the baseline, so the chart below is a single point.</p>
+
+<h2>Share by signature type</h2>
+<p>Share of active apps by how the newest release in the feed is signed. "ML-DSA (any)" adds the two classes with an ML-DSA signature, with or without EdDSA.</p>
+<svg viewBox="0 0 575 240" class="chart" role="img" aria-label="Share of active apps by signature type of the newest release, by week. 2026-12-19: EdDSA 58.0%, EdDSA + DSA 12.1%, DSA only 14.6%, No signature 15.2%, ML-DSA (any) 0.0%, Other 0.1%">
+<line x1="44" x2="455" y1="206.0" y2="206.0" class="grid"></line>
+<text x="38" y="210.0" text-anchor="end" class="ax">0%</text>
+<line x1="44" x2="455" y1="158.0" y2="158.0" class="grid"></line>
+<text x="38" y="162.0" text-anchor="end" class="ax">25%</text>
+<line x1="44" x2="455" y1="110.0" y2="110.0" class="grid"></line>
+<text x="38" y="114.0" text-anchor="end" class="ax">50%</text>
+<line x1="44" x2="455" y1="62.0" y2="62.0" class="grid"></line>
+<text x="38" y="66.0" text-anchor="end" class="ax">75%</text>
+<line x1="44" x2="455" y1="14.0" y2="14.0" class="grid"></line>
+<text x="38" y="18.0" text-anchor="end" class="ax">100%</text>
+<text x="249.5" y="228" text-anchor="middle" class="ax">2026-12-19</text>
+<circle cx="249.5" cy="94.6" r="3.5" class="s1"></circle>
+<circle cx="249.5" cy="182.8" r="3.5" class="s2"></circle>
+<circle cx="249.5" cy="178.0" r="3.5" class="hl"></circle>
+<circle cx="249.5" cy="176.8" r="3.5" class="s3"></circle>
+<circle cx="249.5" cy="206.0" r="3.5" class="s4"></circle>
+<circle cx="249.5" cy="205.8" r="3.5" class="s5"></circle>
+<text x="467" y="98.6">EdDSA 58.0%</text>
+<text x="467" y="154.0">No signature 15.2%</text>
+<text x="467" y="169.0">DSA only 14.6%</text>
+<text x="467" y="184.0">EdDSA + DSA 12.1%</text>
+<text x="467" y="199.0">Other 0.1%</text>
+<text x="467" y="214.0">ML-DSA (any) 0.0%</text>
+</svg>
+<table><caption>Table 1. Active apps by signature type of the newest release, by week.</caption><thead><tr><th scope='col'>Week</th><th scope='col'>Active</th><th scope='col'>EdDSA</th><th scope='col'>EdDSA + DSA</th><th scope='col'>DSA only</th><th scope='col'>No signature</th><th scope='col'>ML-DSA (any)</th><th scope='col'>Other</th><th scope='col'>Failed</th></tr></thead><tbody><tr><th scope='row'>2026-12-19</th><td>967</td><td>561</td><td>117</td><td>141</td><td>147</td><td>0</td><td>1</td><td>15</td></tr></tbody></table>
+<p class="note">Active means the feed downloaded, had releases, and the Homebrew cask is neither deprecated nor disabled. "Failed" counts feeds that did not download that week.</p>
+
+<h2>Changes since the previous week</h2>
+<p>No comparison with an earlier week yet. Weekly re-runs start after the baseline, and changes appear from the second re-run on.</p>
+
+<h2>Notes</h2>
+<ul><li>ML-DSA attribute names follow the Sparkle 2.12 draft in <a href="https://github.com/sparkle-project/Sparkle/issues/2970">issue #2970</a>. If the released names differ, the counts are corrected and the change is noted here.</li><li>An app that only fails to download for a week keeps its previous state and is not counted as having left.</li><li>Only the feed is read, not the app itself, and Homebrew coverage leans toward developer tools. The <a href="../">baseline page</a> has the full method.</li></ul>
+
+<footer>
+<p>Data: data/tracker/ · Code: <a href="https://github.com/inamis9/pqc-update-signing-census">github.com/inamis9/pqc-update-signing-census</a></p>
+</footer>
+</main>
+</body>
+</html>

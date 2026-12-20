@@ -1,0 +1,46 @@
+name: Weekly tracker
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tracker
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the census and write aggregates
+        env:
+          TRACKER_HMAC_KEY: ${{ secrets.TRACKER_HMAC_KEY }}
+        run: python -I code/track.py
+
+      - name: Build the tracker page
+        run: python -I code/make_tracker_page.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898898+github-actions[bot]@users.noreply.github.com"
+          git add data/tracker docs/tracker
+          if git diff --cached --quiet; then
+            echo "Nothing changed; no commit."
+          else
+            git commit -m "Tracker run $(date -u +%Y-%m-%d)"
+            git push
+          fi
