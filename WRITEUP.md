@@ -31,7 +31,7 @@ Zero post-quantum signatures. Honestly, that's what I expected: Sparkle doesn't 
 
 The good news is that about 7 in 10 apps use EdDSA, which is a sound choice against today's attackers. Popular apps do even better. Weight by Homebrew installs and EdDSA covers about 85% of what people actually run.
 
-The part that stuck with me was the **1 in 7 apps still signing with DSA only**. Sparkle moved off DSA years ago, and newer versions won't even accept DSA-only updates. These apps never finished the *last* upgrade. Another 1 in 7 have no signature in the feed at all, so they rely on HTTPS and Apple's code signing.
+The part that stuck with me was the **1 in 7 apps still signing with DSA only**. Sparkle moved off DSA years ago, and newer versions won't even accept DSA-only updates. These apps never finished the *last* upgrade. Another 1 in 7 have no signature in the feed at all, so they probably rely on HTTPS and Apple's code signing (the feed alone can't show whether the app checks anything else).
 
 I also wanted to know if the feeds were telling the truth. A feed shows how an update is signed, but the app decides what it checks. So for the 24 top apps that ship as .zip files, I pulled just the app's settings file out of the download using HTTP range requests. That was about 7 MB in total instead of several gigabytes. Every one matched its feed. That made me a lot more comfortable trusting the bigger numbers.
 
