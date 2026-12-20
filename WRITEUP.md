@@ -59,5 +59,5 @@ The timing isn't hypothetical either. NIST's final transition guidance, publishe
 - **What "newest release" means.** I picked it by the feed's version number, then by date.
 - **What I checked.** Mostly the feeds, plus the spot check of the apps themselves.
 - **Missing data.** 15 feeds couldn't be fetched and 4 had no releases.
-- **No app names.** I'm only publishing totals. I contacted developers with DSA-only or unsigned feeds privately before posting this.
+- **No app names.** I'm only publishing totals, not a list of who's behind.
 - **Code and data.** Both are open, so I can rerun the whole thing once post-quantum signing ships and see how fast people move. Code: https://github.com/inamis9/pqc-update-signing-census, dashboard: https://inamis9.github.io/pqc-update-signing-census/

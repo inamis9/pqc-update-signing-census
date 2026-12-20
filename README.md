@@ -48,7 +48,7 @@ Per-app outputs (steps 1 to 5 and 7) stay on your machine. `data/raw/` is gitign
 - **Honest User-Agent.** Requests identify themselves as `Sparkle/2 census-research (non-commercial survey of update signing)`.
 - **403 and similar refusals are respected.** A 403 (or 402, 404, 500) is recorded as a failure and not retried or worked around. The failure counts by status are in the aggregates JSON.
 - **Aggregates only.** No per-app or per-vendor results are published.
-- **Vendors are told first.** Any vendor-specific finding is sent privately to that vendor before anything is published.
+- **No vendor names.** Only totals are published; no list of apps or vendors.
 - Data used is public: Homebrew's public cask list and analytics, and appcasts the vendors serve to every client.
 
 ## Limitations
@@ -62,8 +62,6 @@ Per-app outputs (steps 1 to 5 and 7) stay on your machine. `data/raw/` is gitign
 - A snapshot of one day (2026-12-19); feeds change.
 
 ## License
-
-The license choice is provisional and may change before a final release.
 
 - Code (`code/`): MIT, see `LICENSE`.
 - Data, dashboard and write-up (`data/`, `docs/index.html`, `WRITEUP.md`): CC BY 4.0, see `LICENSE-data.md`.
