@@ -36,7 +36,8 @@ DSA_ONLY = "DSA only (legacy)"
 FORBIDDEN = []
 
 
-def esc(s):
+def escape_html(s):
+    """Make any value safe to place inside HTML text or an attribute."""
     return html.escape(str(s), quote=True)
 
 
@@ -58,7 +59,8 @@ def tenths_lrm(values):
     return floors
 
 
-def pct(t):
+def format_percent(t):
+    """Format tenths of a percent (e.g. 298) as text (e.g. '29.8%')."""
     return f"{t / 10:.1f}%"
 
 
@@ -66,7 +68,8 @@ def counts_for(d):
     return [float(d.get(k, 0)) for k, _ in CATS]
 
 
-def apps(n):
+def format_app_count(n):
+    """'1 app' or '967 apps', with thousands separators."""
     return f"{fmt_int(n)} app" + ("" if n == 1 else "s")
 
 
@@ -75,17 +78,17 @@ def bar_chart_svg(rows, aria, label_w=125, bar_w=300, bar_h=14, pitch=28, top=6)
     """Plain horizontal bars, one per row. rows: list of (label, count, tenths, highlight)."""
     width = label_w + bar_w + 150
     height = top * 2 + len(rows) * pitch
-    parts = [f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="{esc(aria)}" class="chart">']
+    parts = [f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="{escape_html(aria)}" class="chart">']
     for r, (label, count, t, hl) in enumerate(rows):
         y = top + r * pitch
         mid = y + bar_h / 2 + 4.5
         w = t / 1000.0 * bar_w
         if count > 0:
             w = max(w, 1.5)  # keep a tiny non-zero share visible
-        parts.append(f'<text x="{label_w - 10}" y="{mid}" text-anchor="end">{esc(label)}</text>')
+        parts.append(f'<text x="{label_w - 10}" y="{mid}" text-anchor="end">{escape_html(label)}</text>')
         cls = "hl" if hl else "bar"
         parts.append(f'<rect x="{label_w}" y="{y}" width="{w:.2f}" height="{bar_h}" class="{cls}"></rect>')
-        parts.append(f'<text x="{label_w + bar_w + 12}" y="{mid}" class="val">{apps(count)}, {pct(t)}</text>')
+        parts.append(f'<text x="{label_w + bar_w + 12}" y="{mid}" class="val">{format_app_count(count)}, {format_percent(t)}</text>')
     parts.append("</svg>")
     return "\n".join(parts)
 
@@ -131,9 +134,9 @@ def build(agg, agg_name):
     all_t = tenths[0]
     idx = {k: i for i, (k, _) in enumerate(CATS)}
     n_dsa = all_active.get(DSA_ONLY, 0)
-    p_eddsa = pct(all_t[idx["EdDSA"]] + all_t[idx["EdDSA + legacy DSA"]])
-    p_dsa = pct(all_t[idx[DSA_ONLY]])
-    p_none = pct(all_t[idx["no signature in feed"]])
+    p_eddsa = format_percent(all_t[idx["EdDSA"]] + all_t[idx["EdDSA + legacy DSA"]])
+    p_dsa = format_percent(all_t[idx[DSA_ONLY]])
+    p_none = format_percent(all_t[idx["no signature in feed"]])
     pq = agg["post_quantum_signatures"]
     pq_text = "none" if pq == 0 else fmt_int(pq)
 
@@ -151,14 +154,14 @@ def build(agg, agg_name):
     chart = bar_chart_svg(
         chart_rows,
         aria="Share of apps by signature type of the newest release: "
-        + "; ".join(f"{name} {apps(c)}, {pct(t)}" for name, c, t, _ in chart_rows),
+        + "; ".join(f"{name} {format_app_count(c)}, {format_percent(t)}" for name, c, t, _ in chart_rows),
     )
 
     # Table 1: percentages only
     head = "<tr><th scope='col'>Signature</th><th scope='col'>All apps</th><th scope='col'>Top 500</th><th scope='col'>Top 100</th><th scope='col'>Weighted by installs</th></tr>"
     body = "".join(
-        f"<tr><th scope='row'>{esc(name)}</th>"
-        + "".join(f"<td>{pct(t[i])}</td>" for t in tenths)
+        f"<tr><th scope='row'>{escape_html(name)}</th>"
+        + "".join(f"<td>{format_percent(t[i])}</td>" for t in tenths)
         + "</tr>"
         for i, (_, name) in enumerate(CATS)
     )
@@ -174,9 +177,9 @@ def build(agg, agg_name):
     f_t = tenths_lrm([float(fh.get(k, 0)) for k in ("true", "false", "unknown")])
     e_t = tenths_lrm([float(eh.get(k, 0)) for k in ("true", "false", "unknown")])
     https = (
-        f"The update feed uses HTTPS for {fmt_int(fh['true'])} of {fmt_int(n_active)} apps ({pct(f_t[0])}); "
-        f"the download link for {fmt_int(eh['true'])} ({pct(e_t[0])}), with {fmt_int(eh['false'])} ({pct(e_t[1])}) "
-        f"on plain HTTP and {fmt_int(eh['unknown'])} ({pct(e_t[2])}) unclear."
+        f"The update feed uses HTTPS for {fmt_int(fh['true'])} of {fmt_int(n_active)} apps ({format_percent(f_t[0])}); "
+        f"the download link for {fmt_int(eh['true'])} ({format_percent(e_t[0])}), with {fmt_int(eh['false'])} ({format_percent(e_t[1])}) "
+        f"on plain HTTP and {fmt_int(eh['unknown'])} ({format_percent(e_t[2])}) unclear."
     )
 
     # Stuck between DSA and EdDSA: prose
@@ -200,14 +203,14 @@ def build(agg, agg_name):
         "Install counts are Homebrew's 365-day numbers and lean toward developer tools.",
         f"{fmt_int(n_failed)} feeds couldn't be read ({fmt_int(totals['failed'])} failed to download, {fmt_int(totals['no_items'])} were empty).",
     ]
-    method_html = "".join(f"<li>{esc(m)}</li>" for m in method)
+    method_html = "".join(f"<li>{escape_html(m)}</li>" for m in method)
 
     why = (
         "<p>DSA and EdDSA can both be broken by a large enough quantum computer. To switch an app to a quantum-safe key, "
         "the developer has to ship the new key in an update signed with the old one, so that switch needs to happen "
         "before such a computer exists.</p>"
-        f"<p>Sparkle is working on post-quantum signing with ML-DSA (<a href=\"{esc(FIPS204_URL)}\">FIPS 204</a>), tracked in "
-        f"<a href=\"{esc(SPARKLE_ISSUE_URL)}\">issue #2970</a>. Until it ships, {'zero' if pq == 0 else fmt_int(pq)} is the expected count. "
+        f"<p>Sparkle is working on post-quantum signing with ML-DSA (<a href=\"{escape_html(FIPS204_URL)}\">FIPS 204</a>), tracked in "
+        f"<a href=\"{escape_html(SPARKLE_ISSUE_URL)}\">issue #2970</a>. Until it ships, {'zero' if pq == 0 else fmt_int(pq)} is the expected count. "
         f"The number worth watching is the {p_dsa} still on DSA: those apps never finished the last upgrade.</p>"
     )
 
@@ -225,7 +228,7 @@ def build(agg, agg_name):
 <body>
 <main>
 <h1>Mac app update signing: a post-quantum baseline</h1>
-<p class="date">Snapshot of {esc(census_pretty)} \u00b7 {fmt_int(n_active)} apps that update through Sparkle</p>
+<p class="date">Snapshot of {escape_html(census_pretty)} \u00b7 {fmt_int(n_active)} apps that update through Sparkle</p>
 
 <p>Most Mac apps outside the App Store update themselves with Sparkle. Each update is signed, and the app checks that signature against a key it ships with. I looked at the newest release of every Sparkle app listed in Homebrew to see how those updates are signed.</p>
 <p>{headline}</p>
@@ -236,10 +239,10 @@ def build(agg, agg_name):
 {table}
 
 <h2>HTTPS</h2>
-<p>{esc(https)}</p>
+<p>{escape_html(https)}</p>
 
 <h2>Stuck between DSA and EdDSA</h2>
-<p>{esc(stuck)}</p>
+<p>{escape_html(stuck)}</p>
 
 <h2>Why it matters</h2>
 {why}
@@ -248,7 +251,7 @@ def build(agg, agg_name):
 <ul>{method_html}</ul>
 
 <footer>
-<p>Data: {esc("data/" + agg_name)} \u00b7 Code: <a href="{REPO_URL}">github.com/inamis9/pqc-update-signing-census</a></p>
+<p>Data: {escape_html("data/" + agg_name)} \u00b7 Code: <a href="{REPO_URL}">github.com/inamis9/pqc-update-signing-census</a></p>
 </footer>
 </main>
 </body>

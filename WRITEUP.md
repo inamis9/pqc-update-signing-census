@@ -1,5 +1,13 @@
 # I checked how 967 Mac apps sign their updates. None are ready for quantum computers.
 
+**The short version:** of 967 active Mac apps I checked, 0 sign their updates with a post-quantum algorithm, and 288 (29.8%) don't have an EdDSA signature on their newest release at all (141 use old DSA only, 147 have no signature in the feed).
+
+- **0 of 967** apps show any post-quantum signature. That's the baseline.
+- **678 of 967 (70.1%)** use EdDSA, and about 85% of Homebrew installs sit on those apps.
+- **288 apps (29.8%)** are still on DSA only or have no feed signature, so roughly 3 in 10 have a classical upgrade to finish first.
+
+All numbers come from `data/2026-12-19_census-aggregates_v02.json` in the repo.
+
 This month I got curious about something that sounds boring: how does a Mac app know an update is actually from its developer?
 
 For most apps outside the App Store, the answer is a small open-source framework called Sparkle. The app ships with a public key baked in. When an update comes along, Sparkle checks the update's signature against that key. If they don't match, it won't install. It's a simple, solid design.
@@ -45,7 +53,7 @@ To move an app to a new, quantum-safe key, the developer ships an update contain
 
 That's why the DSA-only group bugs me. The last migration was easier than this one, and 14.6% of apps still haven't finished it. If the next one goes the same way, a lot of installed apps will still be trusting breakable keys when it counts.
 
-The timing isn't hypothetical either. NIST's final transition guidance, published in October 2026, puts today's signature algorithms on a path to being phased out over the next decade. Sparkle's maintainers have proposed ML-DSA, verified together with EdDSA, for an upcoming release.
+The timing isn't hypothetical either. NIST's [IR 8547](https://csrc.nist.gov/pubs/ir/8547/final), published as a final document on 27 October 2026, sets out a transition away from today's quantum-vulnerable signature algorithms: deprecated after 2030 and disallowed after 2035. Sparkle's maintainer has opened [an issue](https://github.com/sparkle-project/Sparkle/issues/2970) (December 2026, still open) about adding ML-DSA, with EdDSA still required alongside it. It hasn't shipped, so no app can sign that way yet.
 
 ## If you ship a Mac app
 

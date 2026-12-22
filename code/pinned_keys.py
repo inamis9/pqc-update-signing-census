@@ -297,7 +297,9 @@ COLS = ["token", "installs_rank", "enclosure_url_host", "feed_newest_sig", "chec
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry = "--dry-run" in sys.argv
-    res, res_t, raw, raw_t, cache, out = args[:6]
+    if len(args) != 6:
+        sys.exit(__doc__)          # wrong number of arguments: print the usage text
+    res, res_t, raw, raw_t, cache, out = args
     cache, out = Path(cache), Path(out)
     if out.exists():
         sys.exit(f"error: out CSV already exists, refusing to overwrite: {out}")

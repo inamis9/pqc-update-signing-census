@@ -1,5 +1,13 @@
 # PQC Update-Signing Census
 
+**Headline: of 967 active auto-updating Mac apps, 0 sign their updates with a post-quantum algorithm, and 288 (29.8%) have no EdDSA signature on their newest release: 141 use legacy DSA only and 147 carry no signature in the feed at all.**
+
+Key findings (all from [`data/2026-12-19_census-aggregates_v02.json`](data/2026-12-19_census-aggregates_v02.json)):
+
+- **0 of 967** active apps show any post-quantum signature in their appcast. That is the baseline to measure against.
+- **678 of 967 (70.1%)** use EdDSA, alone (561) or alongside legacy DSA (117). Weighted by 365-day Homebrew installs, that is about 85% of what people run.
+- **141 apps (14.6%)** still sign with DSA only, and **147 (15.2%)** have no signature in the feed, so roughly 3 in 10 apps have a classical upgrade to finish before a post-quantum one.
+
 A census of how auto-updating macOS apps sign their updates, and a baseline for the move to post-quantum signatures.
 
 The census covers every Homebrew cask that updates through a [Sparkle](https://sparkle-project.org/) appcast. For each feed, it records how the newest release is signed.
@@ -26,6 +34,7 @@ The full counts are in [`data/2026-12-19_census-aggregates_v02.json`](data/2026-
 
 - Python 3 (standard library only; tested on 3.14)
 - `curl`
+- `git` (only for `code/track.py`)
 
 ## Usage
 
@@ -78,6 +87,8 @@ Step 1 needs a checkout of [homebrew-cask](https://github.com/Homebrew/homebrew-
 - Homebrew install counts are a proxy for popularity, not a count of users.
 - "No signature in feed" describes the appcast only. The app may verify updates by other means, such as Apple code signing.
 - The census reflects a single day. Feeds change.
+- The classifier looks for the signature attribute names anywhere in the newest feed item, including commented-out text. Checked against all 16,265 saved items, this matters for exactly one app (a commented-out DSA line in `arkiwi`'s newest item, which is counted as DSA-only), so it moves the totals by at most one app.
+- The 967 active apps also include one with an unrecognised signature attribute, so the EdDSA (678) and no-EdDSA (288) groups add up to 966.
 
 ## License
 

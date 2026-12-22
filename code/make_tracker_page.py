@@ -59,11 +59,13 @@ footer a{color:#777}
 """
 
 
-def e(s):
+def escape_html(s):
+    """Make any value safe to place inside HTML text or an attribute."""
     return html.escape(str(s), quote=True)
 
 
-def load(in_dir):
+def load_weekly_files(in_dir):
+    """Read every weekly aggregates file; if a date has several versions, keep the latest."""
     best = {}
     for p in sorted(Path(in_dir).glob("*_tracker-aggregates_v*.json")):
         d = json.loads(p.read_text(encoding="utf-8"))
@@ -71,7 +73,8 @@ def load(in_dir):
     return [best[k] for k in sorted(best)]
 
 
-def counts(d):
+def class_counts(d):
+    """Per-class app counts for one week, with all ML-DSA variants merged into one."""
     c = d["classes"]
     out = {k: c.get(k, 0) for k, _, _ in SERIES if k != "ML-DSA"}
     out["ML-DSA"] = sum(c.get(k, 0) for k in ML)
@@ -91,18 +94,18 @@ def chart(weeks):
     ymax = 100.0
     def y(v):
         return T + ph * (1 - v / ymax)
-    parts = [f'<svg viewBox="0 0 {W} {H}" class="chart" role="img" aria-label="{e(chart_alt(weeks))}">']
+    parts = [f'<svg viewBox="0 0 {W} {H}" class="chart" role="img" aria-label="{escape_html(chart_alt(weeks))}">']
     for g in (0, 25, 50, 75, 100):
         parts.append(f'<line x1="{L}" x2="{L + pw}" y1="{y(g):.1f}" y2="{y(g):.1f}" class="grid"></line>')
         parts.append(f'<text x="{L - 6}" y="{y(g) + 4:.1f}" text-anchor="end" class="ax">{g}%</text>')
     for x, (_, d) in zip(xs, weeks):
-        parts.append(f'<text x="{x:.1f}" y="{H - 12}" text-anchor="middle" class="ax">{e(d["date"])}</text>')
+        parts.append(f'<text x="{x:.1f}" y="{H - 12}" text-anchor="middle" class="ax">{escape_html(d["date"])}</text>')
     labels = []
     for key, label, cls in SERIES:
         vals = []
         for (_, d) in weeks:
             act = d["active"]
-            vals.append(100.0 * counts(d)[key] / act if act else 0.0)
+            vals.append(100.0 * class_counts(d)[key] / act if act else 0.0)
         pts = " ".join(f"{x:.1f},{y(v):.1f}" for x, v in zip(xs, vals))
         if n > 1:
             parts.append(f'<polyline points="{pts}" class="ln {cls}"></polyline>')
@@ -117,7 +120,7 @@ def chart(weeks):
         labels[i][0] = min(labels[i][0], limit)
         limit = labels[i][0] - 15
     for ly, label, v in labels:
-        parts.append(f'<text x="{L + pw + 12}" y="{ly + 4:.1f}">{e(label)} {v:.1f}%</text>')
+        parts.append(f'<text x="{L + pw + 12}" y="{ly + 4:.1f}">{escape_html(label)} {v:.1f}%</text>')
     parts.append("</svg>")
     return "\n".join(parts)
 
@@ -125,19 +128,19 @@ def chart(weeks):
 def chart_alt(weeks):
     bits = []
     for _, d in weeks:
-        c = counts(d)
+        c = class_counts(d)
         bits.append(f'{d["date"]}: ' + ", ".join(f'{lab} {100.0 * c[k] / d["active"]:.1f}%'
                                                  for k, lab, _ in SERIES if d["active"]))
     return "Share of active apps by signature type of the newest release, by week. " + "; ".join(bits)
 
 
 def weekly_table(weeks):
-    head = "".join(f"<th scope='col'>{e(lab)}</th>" for _, lab, _ in SERIES)
+    head = "".join(f"<th scope='col'>{escape_html(lab)}</th>" for _, lab, _ in SERIES)
     rows = []
     for _, d in reversed(weeks):
-        c = counts(d)
+        c = class_counts(d)
         cells = "".join(f"<td>{c[k]:,}</td>" for k, _, _ in SERIES)
-        rows.append(f"<tr><th scope='row'>{e(d['date'])}</th><td>{d['active']:,}</td>{cells}"
+        rows.append(f"<tr><th scope='row'>{escape_html(d['date'])}</th><td>{d['active']:,}</td>{cells}"
                     f"<td>{d['fetch_failures']:,}</td></tr>")
     return ("<table><caption>Table 1. Active apps by signature type of the newest release, by week.</caption>"
             f"<thead><tr><th scope='col'>Week</th><th scope='col'>Active</th>{head}"
@@ -150,14 +153,14 @@ def transitions_section(weeks):
     if not t:
         return ("<p>No comparison with an earlier week yet. Weekly re-runs start after the baseline, "
                 "and changes appear from the second re-run on.</p>")
-    rows = [f"<tr><th scope='row'>{e(k)}</th><td>{v:,}</td></tr>" for k, v in t["changed"].items()]
+    rows = [f"<tr><th scope='row'>{escape_html(k)}</th><td>{v:,}</td></tr>" for k, v in t["changed"].items()]
     if not rows:
         rows.append("<tr><th scope='row'>No app changed signature type</th><td>0</td></tr>")
     rows += [f"<tr><th scope='row'>Newly in the census</th><td>{t['new_in_census']:,}</td></tr>",
              f"<tr><th scope='row'>No longer in the census</th><td>{t['left_census']:,}</td></tr>",
              f"<tr><th scope='row'>First seen with ML-DSA</th><td>{t['first_mldsa']:,}</td></tr>",
              f"<tr><th scope='row'>Unchanged</th><td>{t['unchanged']:,}</td></tr>"]
-    return (f"<p>Changes between {e(fmt_date(t['compared_with']))} and {e(fmt_date(d['date']))}, "
+    return (f"<p>Changes between {escape_html(fmt_date(t['compared_with']))} and {escape_html(fmt_date(d['date']))}, "
             "counted per app. Apps are never named.</p>"
             f"<table><caption>Table 2. Apps by change in signature type, latest week.</caption>"
             "<thead><tr><th scope='col'>Change</th><th scope='col'>Apps</th></tr></thead><tbody>"
@@ -167,7 +170,7 @@ def transitions_section(weeks):
 def build(weeks):
     n = len(weeks)
     last = weeks[-1][1]
-    c = counts(last)
+    c = class_counts(last)
     ml = c["ML-DSA"]
     if n == 1:
         status = ("Only the baseline is in so far. Weekly re-runs start after the baseline, "
@@ -181,10 +184,10 @@ def build(weeks):
         headline = (f"<strong>None</strong> of the {last['active']:,} apps has an ML-DSA signature on its "
                     "newest release yet.")
     body = f"""<h1>Mac app update signing: weekly tracker</h1>
-<p class="date">Latest run {e(fmt_date(last['date']))} · {last['active']:,} apps that update through Sparkle</p>
+<p class="date">Latest run {escape_html(fmt_date(last['date']))} · {last['active']:,} apps that update through Sparkle</p>
 
 <p>The <a href="../">baseline census</a> looked once at how Sparkle apps in Homebrew sign their updates. This page repeats that count every week to show whether anything moves, in particular whether any app starts signing with a post-quantum algorithm. Only counts are published, never app names.</p>
-<p>{headline} {e(status)}</p>
+<p>{headline} {escape_html(status)}</p>
 
 <h2>Share by signature type</h2>
 <p>Share of active apps by how the newest release in the feed is signed. "ML-DSA (any)" adds the two classes with an ML-DSA signature, with or without EdDSA.</p>
@@ -213,7 +216,7 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "docs" / "tracker" / "index.html"))
     ap.add_argument("--forbidden", help="text file, one name per line")
     args = ap.parse_args()
-    weeks = load(args.in_dir)
+    weeks = load_weekly_files(args.in_dir)
     if not weeks:
         sys.exit(f"error: no *_tracker-aggregates_*.json in {args.in_dir}")
     page = build(weeks)

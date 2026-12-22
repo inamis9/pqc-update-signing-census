@@ -25,14 +25,15 @@ for o in (out_csv, out_json):
         sys.exit(f"error: output already exists, refusing to overwrite: {o}")
 
 
-def read(p):
+def read_csv(p):
+    """Return (rows as dicts, column names) for one CSV file."""
     with open(p, encoding="utf-8", newline="") as f:
         rd = csv.DictReader(f)
         return list(rd), list(rd.fieldnames)
 
 
-lit, lit_cols = read(res_p)
-tmpl, tmpl_cols = read(tmpl_p)
+lit, lit_cols = read_csv(res_p)
+tmpl, tmpl_cols = read_csv(tmpl_p)
 for r in lit:
     r["source"] = "literal"
 for r in tmpl:
@@ -49,7 +50,8 @@ if dups:
     sys.exit(f"error: token appears in both inputs or twice: {dups[:5]}")
 
 
-def inst(r):
+def installs(r):
+    """365-day install count for a row, or 0 when it is missing or not a number."""
     try:
         return int(r["installs_365d"])
     except ValueError:
@@ -68,7 +70,7 @@ for r in rows:
 canon = {}
 for r in rows:
     k = r["feed_key"]
-    if r["active"] == "True" and k and (k not in canon or inst(r) > inst(canon[k])):
+    if r["active"] == "True" and k and (k not in canon or installs(r) > installs(canon[k])):
         canon[k] = r
 for r in rows:
     if r["active"] != "True" or not r["feed_key"]:
@@ -91,19 +93,21 @@ for r in by_inst:                                      # highest-install active 
 active_unique = list(uniq.values())
 
 
-def sigs(rs):
+def count_by_signature(rs):
+    """How many rows have each newest-release signature class, sorted by class name."""
     return dict(sorted(Counter(r["newest_sig"] for r in rs).items()))
 
 
-def tf(rs, col):
+def count_true_false(rs, col):
+    """Count 'True', 'False' and anything else ('unknown') in one column."""
     c = Counter(r[col] for r in rs)
     return {"true": c.get("True", 0), "false": c.get("False", 0), "unknown": len(rs) - c.get("True", 0) - c.get("False", 0)}
 
 
-total_inst = sum(inst(r) for r in active)
+total_inst = sum(installs(r) for r in active)
 weighted = {}
 for s in sorted({r["newest_sig"] for r in active}):
-    n = sum(inst(r) for r in active if r["newest_sig"] == s)
+    n = sum(installs(r) for r in active if r["newest_sig"] == s)
     weighted[s] = {"installs_365d": n, "share": round(n / total_inst, 6) if total_inst else None}
 
 PQ = re.compile(r"ml[-_ ]?dsa|slh[-_ ]?dsa|sphincs|dilithium|falcon|xmss|(?<![a-z])lms(?![a-z])", re.I)
@@ -134,15 +138,15 @@ agg = {
         "active_templated": sum(r["source"] == "templated" for r in active),
         "active_unique_feeds": len(active_unique),
     },
-    "newest_sig_active_casks": sigs(active),
-    "newest_sig_active_unique_feeds": sigs(active_unique),
-    "newest_sig_top100_active_by_installs": sigs(by_inst[:100]),
-    "newest_sig_top500_active_by_installs": sigs(by_inst[:500]),
+    "newest_sig_active_casks": count_by_signature(active),
+    "newest_sig_active_unique_feeds": count_by_signature(active_unique),
+    "newest_sig_top100_active_by_installs": count_by_signature(by_inst[:100]),
+    "newest_sig_top500_active_by_installs": count_by_signature(by_inst[:500]),
     "newest_sig_install_weighted_active": {"total_installs_365d": total_inst, "by_sig": weighted},
-    "feed_https_active": tf(active, "feed_https"),
-    "enclosure_https_active": tf(active, "enclosure_https"),
-    "any_eddsa_active": tf(active, "any_eddsa"),
-    "any_dsa_active": tf(active, "any_dsa"),
+    "feed_https_active": count_true_false(active, "feed_https"),
+    "enclosure_https_active": count_true_false(active, "enclosure_https"),
+    "any_eddsa_active": count_true_false(active, "any_eddsa"),
+    "any_dsa_active": count_true_false(active, "any_dsa"),
     "dsa_only_newest_with_older_eddsa": sum(r["newest_sig"] == "DSA only (legacy)" and r["any_eddsa"] == "True" for r in active),
     "eddsa_newest_feed_still_has_dsa": sum(r["newest_sig"] == "EdDSA" and r["any_dsa"] == "True" for r in active),
     "other_signature_attribute_active": sum(bool(r["other_sig_attrs"]) for r in active),

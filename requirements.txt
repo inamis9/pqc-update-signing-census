@@ -1,0 +1,6 @@
+# No third-party Python packages are required. Every script uses the standard library only.
+# Verified on Python 3.14.11 (Windows 11). Any recent Python 3 should work; versions below 3.14 are untested.
+#
+# External command-line tools (not installable with pip):
+#   curl  >= 7.x  (verified with 8.23.0)   used by fetch_classify.py, pinned_keys.py and track.py
+#   git   (verified with 2.56.1)           used by track.py only, for a shallow clone of homebrew-cask
