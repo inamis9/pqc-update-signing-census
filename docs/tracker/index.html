@@ -47,14 +47,14 @@ footer a{color:#777}
 <body>
 <main>
 <h1>Mac app update signing: weekly tracker</h1>
-<p class="date">Latest run 19 December 2026 · 967 apps that update through Sparkle</p>
+<p class="date">Latest run 22 December 2026 · 969 apps that update through Sparkle</p>
 
 <p>The <a href="../">baseline census</a> looked once at how Sparkle apps in Homebrew sign their updates. This page repeats that count every week to show whether anything moves, in particular whether any app starts signing with a post-quantum algorithm. Only counts are published, never app names.</p>
-<p><strong>None</strong> of the 967 apps has an ML-DSA signature on its newest release yet. Only the baseline is in so far. Weekly re-runs start after the baseline, so the chart below is a single point.</p>
+<p><strong>None</strong> of the 969 apps has an ML-DSA signature on its newest release yet. 2 weekly data points so far, from 19 December 2026.</p>
 
 <h2>Share by signature type</h2>
 <p>Share of active apps by how the newest release in the feed is signed. "ML-DSA (any)" adds the two classes with an ML-DSA signature, with or without EdDSA.</p>
-<svg viewBox="0 0 575 240" class="chart" role="img" aria-label="Share of active apps by signature type of the newest release, by week. 2026-12-19: EdDSA 58.0%, EdDSA + DSA 12.1%, DSA only 14.6%, No signature 15.2%, ML-DSA (any) 0.0%, Other 0.1%">
+<svg viewBox="0 0 575 240" class="chart" role="img" aria-label="Share of active apps by signature type of the newest release, by week. 2026-12-19: EdDSA 58.0%, EdDSA + DSA 12.1%, DSA only 14.6%, No signature 15.2%, ML-DSA (any) 0.0%, Other 0.1%; 2026-12-22: EdDSA 58.2%, EdDSA + DSA 12.1%, DSA only 14.7%, No signature 15.0%, ML-DSA (any) 0.0%, Other 0.1%">
 <line x1="44" x2="455" y1="206.0" y2="206.0" class="grid"></line>
 <text x="38" y="210.0" text-anchor="end" class="ax">0%</text>
 <line x1="44" x2="455" y1="158.0" y2="158.0" class="grid"></line>
@@ -65,21 +65,34 @@ footer a{color:#777}
 <text x="38" y="66.0" text-anchor="end" class="ax">75%</text>
 <line x1="44" x2="455" y1="14.0" y2="14.0" class="grid"></line>
 <text x="38" y="18.0" text-anchor="end" class="ax">100%</text>
-<text x="249.5" y="228" text-anchor="middle" class="ax">2026-12-19</text>
-<circle cx="249.5" cy="94.6" r="3.5" class="s1"></circle>
-<circle cx="249.5" cy="182.8" r="3.5" class="s2"></circle>
-<circle cx="249.5" cy="178.0" r="3.5" class="hl"></circle>
-<circle cx="249.5" cy="176.8" r="3.5" class="s3"></circle>
-<circle cx="249.5" cy="206.0" r="3.5" class="s4"></circle>
-<circle cx="249.5" cy="205.8" r="3.5" class="s5"></circle>
-<text x="467" y="98.6">EdDSA 58.0%</text>
-<text x="467" y="154.0">No signature 15.2%</text>
-<text x="467" y="169.0">DSA only 14.6%</text>
+<text x="44.0" y="228" text-anchor="middle" class="ax">2026-12-19</text>
+<text x="455.0" y="228" text-anchor="middle" class="ax">2026-12-22</text>
+<polyline points="44.0,94.6 455.0,94.2" class="ln s1"></polyline>
+<circle cx="44.0" cy="94.6" r="3.5" class="s1"></circle>
+<circle cx="455.0" cy="94.2" r="3.5" class="s1"></circle>
+<polyline points="44.0,182.8 455.0,182.8" class="ln s2"></polyline>
+<circle cx="44.0" cy="182.8" r="3.5" class="s2"></circle>
+<circle cx="455.0" cy="182.8" r="3.5" class="s2"></circle>
+<polyline points="44.0,178.0 455.0,177.9" class="ln hl"></polyline>
+<circle cx="44.0" cy="178.0" r="3.5" class="hl"></circle>
+<circle cx="455.0" cy="177.9" r="3.5" class="hl"></circle>
+<polyline points="44.0,176.8 455.0,177.3" class="ln s3"></polyline>
+<circle cx="44.0" cy="176.8" r="3.5" class="s3"></circle>
+<circle cx="455.0" cy="177.3" r="3.5" class="s3"></circle>
+<polyline points="44.0,206.0 455.0,206.0" class="ln s4"></polyline>
+<circle cx="44.0" cy="206.0" r="3.5" class="s4"></circle>
+<circle cx="455.0" cy="206.0" r="3.5" class="s4"></circle>
+<polyline points="44.0,205.8 455.0,205.8" class="ln s5"></polyline>
+<circle cx="44.0" cy="205.8" r="3.5" class="s5"></circle>
+<circle cx="455.0" cy="205.8" r="3.5" class="s5"></circle>
+<text x="467" y="98.2">EdDSA 58.2%</text>
+<text x="467" y="154.0">No signature 15.0%</text>
+<text x="467" y="169.0">DSA only 14.7%</text>
 <text x="467" y="184.0">EdDSA + DSA 12.1%</text>
 <text x="467" y="199.0">Other 0.1%</text>
 <text x="467" y="214.0">ML-DSA (any) 0.0%</text>
 </svg>
-<table><caption>Table 1. Active apps by signature type of the newest release, by week.</caption><thead><tr><th scope='col'>Week</th><th scope='col'>Active</th><th scope='col'>EdDSA</th><th scope='col'>EdDSA + DSA</th><th scope='col'>DSA only</th><th scope='col'>No signature</th><th scope='col'>ML-DSA (any)</th><th scope='col'>Other</th><th scope='col'>Failed</th></tr></thead><tbody><tr><th scope='row'>2026-12-19</th><td>967</td><td>561</td><td>117</td><td>141</td><td>147</td><td>0</td><td>1</td><td>15</td></tr></tbody></table>
+<table><caption>Table 1. Active apps by signature type of the newest release, by week.</caption><thead><tr><th scope='col'>Week</th><th scope='col'>Active</th><th scope='col'>EdDSA</th><th scope='col'>EdDSA + DSA</th><th scope='col'>DSA only</th><th scope='col'>No signature</th><th scope='col'>ML-DSA (any)</th><th scope='col'>Other</th><th scope='col'>Failed</th></tr></thead><tbody><tr><th scope='row'>2026-12-22</th><td>969</td><td>564</td><td>117</td><td>142</td><td>145</td><td>0</td><td>1</td><td>17</td></tr><tr><th scope='row'>2026-12-19</th><td>967</td><td>561</td><td>117</td><td>141</td><td>147</td><td>0</td><td>1</td><td>15</td></tr></tbody></table>
 <p class="note">Active means the feed downloaded, had releases, and the Homebrew cask is neither deprecated nor disabled. "Failed" counts feeds that did not download that week.</p>
 
 <h2>Changes since the previous week</h2>
