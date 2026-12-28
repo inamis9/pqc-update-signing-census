@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-28",
+  "source": "tracker run",
+  "definitions": {
+    "active": "feed fetched with HTTP 200, has items, and the cask is neither deprecated nor disabled",
+    "classes": "class of the newest release in each active cask's feed, from appcast_check.classify_feed",
+    "mldsa_problems": "active casks with an ML-DSA signature that classify_feed flagged with a problem",
+    "transitions": "changes of class per cask since the previous run; casks whose feed failed to download this run keep their previous state and are not counted as left"
+  },
+  "active": 971,
+  "fetched": 1023,
+  "fetch_failures": 15,
+  "no_items": 4,
+  "classes": {
+    "EdDSA + ML-DSA": 0,
+    "ML-DSA only": 0,
+    "EdDSA + legacy DSA": 116,
+    "EdDSA": 569,
+    "DSA only (legacy)": 140,
+    "other signature attribute": 1,
+    "no signature in feed": 145
+  },
+  "mldsa": {
+    "inline": 0,
+    "detached": 0
+  },
+  "mldsa_problems": 0,
+  "feed_https": {
+    "true": 970,
+    "false": 1,
+    "unknown": 0
+  },
+  "enclosure_https": {
+    "true": 947,
+    "false": 14,
+    "unknown": 10
+  },
+  "top100_classes": {
+    "EdDSA + ML-DSA": 0,
+    "ML-DSA only": 0,
+    "EdDSA + legacy DSA": 20,
+    "EdDSA": 60,
+    "DSA only (legacy)": 4,
+    "other signature attribute": 0,
+    "no signature in feed": 16
+  },
+  "install_weighted": {
+    "total_installs_365d": 4131068,
+    "by_class": {
+      "EdDSA + ML-DSA": {
+        "installs_365d": 0,
+        "share": 0.0
+      },
+      "ML-DSA only": {
+        "installs_365d": 0,
+        "share": 0.0
+      },
+      "EdDSA + legacy DSA": {
+        "installs_365d": 680059,
+        "share": 0.164621
+      },
+      "EdDSA": {
+        "installs_365d": 2830135,
+        "share": 0.685086
+      },
+      "DSA only (legacy)": {
+        "installs_365d": 119496,
+        "share": 0.028926
+      },
+      "other signature attribute": {
+        "installs_365d": 177,
+        "share": 4.3e-05
+      },
+      "no signature in feed": {
+        "installs_365d": 501201,
+        "share": 0.121325
+      }
+    }
+  },
+  "transitions": {
+    "compared_with": "2026-12-22",
+    "changed": {
+      "EdDSA + legacy DSA -> EdDSA": 1,
+      "no signature in feed -> EdDSA": 1
+    },
+    "unchanged": 964,
+    "new_in_census": 5,
+    "left_census": 1,
+    "first_mldsa": 0
+  }
+}
